@@ -131,3 +131,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Serial port settings — override these for your machine
 SERIAL_PORT = "/dev/ttyACM0"   # Hardcoded to /dev/ttyACM0
 SERIAL_BAUD = 115200
+# Remote Controller Cheat Mode (for demo)
+CONTROLLER_IP = "10.60.144.177" # Update this to your controller's LAN IP
+CONTROLLER_PORT = 9999
+CONTROLLER_ENABLED = True

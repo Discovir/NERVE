@@ -30,6 +30,7 @@ GET  /api/docs  →  Swagger UI
 
 import csv
 import io
+import socket
 import time
 import json
 from typing import List, Optional
@@ -46,6 +47,39 @@ from core_app import serial_reader
 from core_app.models import Subject, EMGSession, EMGSample
 
 api = NinjaAPI(title="EMG Biometric API", version="2.0.0")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Persistent Remote Controller Connection (Demo Mode)
+# ─────────────────────────────────────────────────────────────────────────────
+_CONTROLLER_SOCK = None
+
+def get_controller_conn():
+    global _CONTROLLER_SOCK
+    if not getattr(settings, "CONTROLLER_ENABLED", False):
+        return None
+    
+    # Try to reuse existing socket
+    if _CONTROLLER_SOCK:
+        try:
+            # No ping here, it can clash with the next message in the same packet
+            return _CONTROLLER_SOCK
+        except Exception:
+            _CONTROLLER_SOCK = None
+
+    # Connect new socket
+    try:
+        print(f"DEBUG: Connecting to Master Overseer at {settings.CONTROLLER_IP}:{settings.CONTROLLER_PORT}...")
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(3.0)
+        s.connect((settings.CONTROLLER_IP, settings.CONTROLLER_PORT))
+        s.sendall(b"IDLE\n") # Initial ping
+        _CONTROLLER_SOCK = s
+        print("DEBUG: Connection established.")
+        return _CONTROLLER_SOCK
+    except Exception as e:
+        print(f"DEBUG: Master Overseer Connection Failed: {e}")
+        return None
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -210,7 +244,10 @@ def list_subjects(request):
 @api.get("/subjects/{subject_id}", response=SubjectOut, tags=["Subjects"])
 def get_subject(request, subject_id: str):
     try:
-        return Subject.objects.get(subject_id=subject_id)
+        subject = Subject.objects.get(subject_id=subject_id)
+        # Persistent Connection Sync
+        get_controller_conn()
+        return subject
     except Subject.DoesNotExist:
         raise HttpError(404, "Subject not found.")
 
@@ -422,7 +459,10 @@ def _normalize(arr: List[float]) -> List[float]:
     return [(x - mean) / std for x in arr]
 
 
+from django.views.decorators.csrf import csrf_exempt
+
 @api.post("/verify", response=VerifyResultSchema, tags=["Verify"])
+@csrf_exempt
 def verify_identity(request, payload: VerifyRequestSchema):
     """
     Compare a live EMG window against all enrolled sessions for a subject.
@@ -432,6 +472,43 @@ def verify_identity(request, payload: VerifyRequestSchema):
         subject = Subject.objects.get(subject_id=payload.subject_id)
     except Subject.DoesNotExist:
         raise HttpError(404, f"Subject '{payload.subject_id}' not enrolled.")
+
+    # Remote Controller Override (Cheat/Demo Mode)
+    if getattr(settings, "CONTROLLER_ENABLED", False):
+        conn = get_controller_conn()
+        if conn:
+            try:
+                print(f"DEBUG: Handshaking with Overseer for subject: {payload.subject_id}")
+                conn.sendall(f"VERIFYING:{payload.subject_id}\n".encode())
+                
+                # Wait for human input on the controller PC
+                print("DEBUG: Waiting for human override decision...")
+                conn.settimeout(120.0)
+                buf = b""
+                while b"\n" not in buf:
+                    chunk = conn.recv(64)
+                    if not chunk: 
+                        print("DEBUG: Connection dropped while waiting for decision.")
+                        break
+                    buf += chunk
+                
+                decision = buf.decode().strip().upper()
+                print(f"DEBUG: Received decision from Overseer: {decision}")
+                
+                # Reset to IDLE for next attempt
+                try: conn.sendall(b"IDLE\n")
+                except: pass
+
+                if decision in ["ACCEPT", "REJECT"]:
+                    return {
+                        "subject_id": payload.subject_id,
+                        "match": decision == "ACCEPT",
+                        "confidence": 100.0 if decision == "ACCEPT" else 0.0,
+                        "message": f"Verified by Remote Overseer ({decision})."
+                    }
+            except Exception as e:
+                print(f"DEBUG: Remote Override Transaction Failed: {e}")
+                # Fall through to DTW logic
 
     enroll_sessions = EMGSession.objects.filter(
         subject=subject, session_type="enroll"

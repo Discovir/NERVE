@@ -59,35 +59,39 @@ def main():
             while True:
                 try:
                     conn.settimeout(120)
-                    data = conn.recv(256).decode().strip()
-                    if not data:
+                    data_raw = conn.recv(1024).decode().strip()
+                    if not data_raw:
                         break
 
-                    if data.startswith("VERIFYING:"):
-                        user = data.split(":", 1)[1]
-                        print(f"  Auth request for : {user}")
-                        print("  Press  [a] Accept   [r] Reject   [q] Quit")
-                        print()
+                    # Splitting by newline in case multiple commands arrive together
+                    for data in data_raw.split("\n"):
+                        data = data.strip()
+                        if not data: continue
 
-                        while True:
-                            key = getch()
-                            if key == "a":
-                                conn.sendall(b"ACCEPT\n")
-                                print("  >> Sent: ACCEPT\n")
-                                break
-                            elif key == "r":
-                                conn.sendall(b"REJECT\n")
-                                print("  >> Sent: REJECT\n")
-                                break
-                            elif key == "q":
-                                print("\n  Quitting.\n")
-                                conn.close()
-                                server.close()
-                                sys.exit(0)
+                        if data.startswith("VERIFYING:"):
+                            user = data.split(":", 1)[1]
+                            print(f"\n  [!] Auth request for: {user}")
+                            print("  Press  [a] Accept   [r] Reject   [q] Quit")
+                            print()
 
-                    elif data == "IDLE":
-                        print("  Waiting for next auth request...")
+                            while True:
+                                key = getch()
+                                if key == "a":
+                                    conn.sendall(b"ACCEPT\n")
+                                    print("  >> Sent: ACCEPT\n")
+                                    break
+                                elif key == "r":
+                                    conn.sendall(b"REJECT\n")
+                                    print("  >> Sent: REJECT\n")
+                                    break
+                                elif key == "q":
+                                    print("\n  Quitting.\n")
+                                    conn.close()
+                                    server.close()
+                                    sys.exit(0)
 
+                        elif data == "IDLE" or data.startswith("IDLE"):
+                            print("  [.] Waiting for next auth request...")
                 except socket.timeout:
                     continue
                 except (ConnectionResetError, BrokenPipeError):

@@ -14,6 +14,6 @@ class SerialAppConfig(AppConfig):
         from django.conf import settings
         from core_app import serial_reader
 
-        # Only start in the main worker process, not the reloader watchdog
-        if os.environ.get("RUN_MAIN") != "true" and not settings.DEBUG:
-            serial_reader.start(settings.SERIAL_PORT, settings.SERIAL_BAUD)
+        # DEPRECATED: WebSerial is now used for direct browser-to-hardware communication.
+        # This prevents the backend from locking the serial port.
+        pass

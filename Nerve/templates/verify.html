@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify — BIO-EMG VANGUARD</title>
+    <title>Verify — NERVE</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -68,24 +68,37 @@
         .subject-input-area { width: 100%; max-width: 380px; margin-bottom: 30px; }
         .subject-input-area label { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.5px; text-align: left; }
         .subject-row { display: flex; gap: 10px; }
-        .subject-row input { flex-grow: 1; background: #f8f9fa; border: 1px solid var(--border); padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        .subject-row input { flex-grow: 1; background: #f8f9fa; border: 1px solid var(--border); padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; font-family: 'Inter', sans-serif; }
         .subject-row input:focus { outline: none; border-color: var(--red); background: #fff; }
         .btn-lookup { padding: 12px 18px; background: var(--text-main); color: #fff; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.2s; }
         .btn-lookup:hover { background: #343a40; }
 
         /* Scan ring */
-        .scan-ring-wrap { position: relative; width: 260px; height: 260px; margin: 20px 0; }
-        .scan-ring { width: 260px; height: 260px; border: 16px solid #f1f3f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+        .scan-ring-wrap { position: relative; width: 320px; height: 320px; margin: 30px 0; display: flex; align-items: center; justify-content: center; }
+        .scan-ring { width: 320px; height: 320px; border: 12px solid rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; background: #050506; box-shadow: inset 0 0 50px rgba(0,0,0,0.5); z-index: 2; }
         .scan-ring.scanning { border-top-color: var(--red); border-right-color: var(--red); animation: ring-spin 2s linear infinite; }
-        .scan-ring.matched { border-color: var(--green) !important; animation: none; }
+        .scan-ring.matched { border-color: var(--green) !important; animation: none; box-shadow: 0 0 40px rgba(34, 197, 94, 0.2); }
         .scan-ring.failed { border-color: var(--red) !important; animation: none; }
         @keyframes ring-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .ring-inner { width: 190px; height: 190px; border: 3px dashed #e0e0e0; border-radius: 50%; position: absolute; display: flex; align-items: center; justify-content: center; }
-        .ring-icon { width: 70px; height: 70px; color: var(--red); transition: color 0.3s; }
-        .ring-icon.matched { color: var(--green); }
-        .ring-icon.failed { color: var(--red); }
-        .status-pulse { position: absolute; top: 8px; left: 8px; width: 10px; height: 10px; background: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); animation: pulse-glow 1.5s infinite; }
-        @keyframes pulse-glow { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+        
+        .viz-aura {
+            position: absolute;
+            width: 450px; height: 450px;
+            border-radius: 50%;
+            z-index: 0;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: blur(60px);
+        }
+        .viz-aura.scanning { opacity: 0.3; background: var(--red); transform: scale(1.1); }
+        .viz-aura.matched { opacity: 0.2; background: var(--green); transform: scale(1); }
+
+        .ring-inner { width: 240px; height: 240px; border: 2px dashed rgba(255,255,255,0.08); border-radius: 50%; position: absolute; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .ring-icon { width: 100px; height: 100px; color: var(--red); transition: color 0.3s; opacity: 0.4; }
+        .ring-icon.matched { color: var(--green); opacity: 1; }
+        .status-pulse { position: absolute; width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--red); opacity: 0; }
+        .scan-ring.scanning .status-pulse { animation: scan-pulse-kf 1.5s infinite; }
+        @keyframes scan-pulse-kf { 0% { transform: scale(0.9); opacity: 0.6; } 100% { transform: scale(1.4); opacity: 0; } }
 
         /* Confidence meter */
         .confidence-bar-wrap { width: 100%; max-width: 380px; margin: 15px 0; }
@@ -105,12 +118,16 @@
 
         /* Footer control area */
         .verify-footer { margin-top: auto; width: 100%; max-width: 500px; background: #f8f9fa; border: 1px solid var(--border); border-radius: 12px; padding: 20px 25px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+        .footer-feedback { text-align: left; flex-grow: 1; }
         .footer-feedback h6 { font-size: 10px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
         .footer-feedback p { font-size: 12px; font-weight: 500; }
 
         .btn-verify { background: var(--red); color: #fff; padding: 12px 24px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 10px; transition: 0.2s; white-space: nowrap; }
         .btn-verify:hover:not(:disabled) { background: var(--red-hover); box-shadow: 0 4px 14px rgba(201,42,42,0.3); }
         .btn-verify:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .btn-connect-hw { background: #fff; border: 1px solid var(--border); padding: 12px 18px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; margin-bottom: 20px; width: 100%; max-width: 380px; }
+        .btn-connect-hw:hover { background: #f8f9fa; }
 
         /* Live waveform (verify) */
         .waveform-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
@@ -120,11 +137,11 @@
         /* Sidebar cards */
         .sidebar-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
         .sidebar-card h6 { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; display: flex; justify-content: space-between; }
-        .sidebar-card h6 span { color: var(--red); }
         .lat-row { display: flex; gap: 15px; margin-top: 10px; }
         .lat-box { flex: 1; background: #f8f9fa; border: 1px solid var(--border); padding: 14px; border-radius: 8px; }
         .lat-box p { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
         .lat-box h3 { font-size: 20px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
         .v-bar { height: 5px; background: #f1f3f5; border-radius: 3px; overflow: hidden; }
         .v-bar-fill { height: 100%; background: var(--red); width: 0%; transition: width 0.3s; }
 
@@ -136,10 +153,6 @@
         .pm-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
         .pm-row strong { color: var(--text-main); }
 
-        .tip { display: flex; gap: 12px; margin-bottom: 14px; }
-        .tip-n { font-size: 12px; font-weight: 800; color: var(--red); flex-shrink: 0; }
-        .tip-t { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
-
         .toast { position: fixed; bottom: 30px; right: 30px; padding: 14px 22px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #fff; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.35s; pointer-events: none; }
         .toast.show { transform: translateY(0); opacity: 1; }
         .toast.success { background: #22c55e; }
@@ -148,7 +161,6 @@
 
         .history-list { max-height: 100px; overflow-y: auto; }
         .history-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 700; }
-        .history-item:last-child { border-bottom: none; }
         .badge { padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 800; }
         .badge.pass { background: #f0fdf4; color: var(--green); }
         .badge.fail { background: #fff5f5; color: var(--red); }
@@ -157,7 +169,7 @@
 <body>
 
 <aside>
-    <div class="logo-area"><h1>BIO-EMG VANGUARD</h1></div>
+    <div class="logo-area"><h1>NERVE</h1></div>
     <div class="system-access">
         <div class="access-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A10.003 10.003 0 0112 3v0c4.783 0 8.832 3.357 9.8 7.824M12 11a10.003 10.003 0 00-9.8 7.824M12 11V3"></path></svg></div>
         <div class="access-info"><h6>SYSTEM ACCESS</h6><p>Level 4 Clearance</p></div>
@@ -190,89 +202,76 @@
     <section class="content">
         <div class="label">IDENTITY VERIFICATION</div>
         <h1 class="title">EMG Authentication Protocol</h1>
-        <p class="desc">Enter a Subject ID, perform a quick EMG gesture, then press <strong>Verify Now</strong> to compare against enrolled biometric data using DTW matching.</p>
+        <p class="desc">Enter a Subject ID, perform a quick EMG gesture, then press <strong>Verify Now</strong>.</p>
 
         <div class="verify-grid">
-            <!-- MAIN VERIFY PANEL -->
             <div class="verify-main">
                 <div class="session-badge">
                     <h6>SESSION TOKEN</h6>
                     <p id="session-token">——</p>
                 </div>
 
-                <!-- Subject lookup -->
                 <div class="subject-input-area">
                     <label>Subject ID to Verify</label>
                     <div class="subject-row">
-                        <input type="text" id="verify-subject-id" placeholder="e.g. SUB_001" value="">
+                        <input type="text" id="verify-subject-id" placeholder="e.g. SUB_001">
                         <button class="btn-lookup" onclick="lookupSubject()">LOAD →</button>
                     </div>
                 </div>
 
-                <!-- Scan ring -->
+                <button class="btn-connect-hw" id="btn-connect-serial" onclick="startWebSerial()">
+                    LINK SENSOR HARDWARE
+                </button>
+
                 <div class="scan-ring-wrap">
+                    <div class="viz-aura" id="viz-aura"></div>
                     <div class="scan-ring" id="scan-ring">
+                        <div class="status-pulse"></div>
                         <div class="ring-inner">
-                            <!-- Professional Shield-Pulse Icon for EMG Authentication -->
-                            <svg class="ring-icon" id="ring-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <svg class="ring-icon" id="ring-icon" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h2l1-3 2 6 1-3h2"></path>
                             </svg>
                         </div>
-                        <div class="status-pulse" id="scan-pulse" style="display:none;"></div>
                     </div>
                 </div>
 
-                <h2 id="scan-status-text" style="font-size:20px; font-weight:700; margin-bottom:8px;">Ready to Scan</h2>
-                <p id="scan-sub-text" style="font-size:12px; color:var(--text-muted)">Enter a subject ID and press <strong>Verify Now</strong></p>
+                <h2 id="scan-status-text" style="font-size:32px; font-weight:900; letter-spacing:8px; text-transform:uppercase; margin-bottom:8px; font-family:'Inter', sans-serif;">Awaiting Link</h2>
+                <p id="scan-sub-text" style="font-size:11px; text-transform:uppercase; letter-spacing:2px; color:var(--text-muted); font-weight:700">Link biometric sensor to begin</p>
 
-                <!-- Confidence bar -->
                 <div class="confidence-bar-wrap" id="conf-wrap" style="display:none;">
-                    <div class="confidence-bar-label">
-                        <span>MATCH CONFIDENCE</span>
-                        <span id="conf-pct">0%</span>
-                    </div>
-                    <div class="conf-bar">
-                        <div class="conf-fill" id="conf-fill"></div>
-                    </div>
+                    <div class="confidence-bar-label"><span>MATCH CONFIDENCE</span><span id="conf-pct">0%</span></div>
+                    <div class="conf-bar"><div class="conf-fill" id="conf-fill"></div></div>
                 </div>
 
-                <!-- Result banner -->
                 <div class="result-banner" id="result-banner">
                     <h4 id="result-title">—</h4>
                     <p id="result-msg">—</p>
                 </div>
 
-                <!-- Verify footer -->
                 <div class="verify-footer">
                     <div class="footer-feedback">
                         <h6>SYSTEM FEEDBACK</h6>
-                        <p id="footer-msg">Awaiting muscular impulse detection...</p>
+                        <p id="footer-msg">Hardware link required...</p>
                     </div>
-                    <button class="btn-verify" id="btn-verify-now" onclick="runVerify()">
+                    <button class="btn-verify" id="btn-verify-now" onclick="runVerify()" disabled>
                         VERIFY NOW
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14m-7-7l7 7-7 7"></path></svg>
                     </button>
                 </div>
             </div>
 
-            <!-- SIDEBAR -->
             <div class="sidebar-stats">
                 <div class="waveform-card">
                     <h5>LIVE WAVEFORM <span id="v-sps" style="color:var(--text-muted); font-weight:500">0 Hz</span></h5>
                     <canvas id="verify-scope"></canvas>
                     <div class="v-bar" style="margin-top:10px;"><div class="v-bar-fill" id="v-peak-bar"></div></div>
                 </div>
-
                 <div class="sidebar-card">
-                    <h6>SIGNAL QUALITY <span id="sig-qual">—</span></h6>
-                    <div class="v-bar"><div class="v-bar-fill" id="qual-bar"></div></div>
+                    <h6>SIGNAL PEAK <span id="v-peak">0</span></h6>
                     <div class="lat-row">
                         <div class="lat-box"><p>SAMPLES</p><h3 id="v-sample-count">0</h3></div>
-                        <div class="lat-box"><p>PEAK ADC</p><h3 id="v-peak">0</h3></div>
                     </div>
                 </div>
-
                 <div class="sidebar-card" id="profile-card" style="display:none;">
                     <div class="profile-row">
                         <div class="profile-avatar" id="profile-initials">?</div>
@@ -281,24 +280,10 @@
                             <p id="profile-id">—</p>
                         </div>
                     </div>
-                    <div class="profile-meta">
-                        <div class="pm-row">BIOMETRIC ID <strong id="prof-bio-id">—</strong></div>
-                        <div class="pm-row">ENROLLED <strong id="prof-enrolled">—</strong></div>
-                    </div>
                 </div>
-
-                <div class="sidebar-card">
-                    <h6 style="margin-bottom:12px;">PROTOCOL TIPS</h6>
-                    <div class="tip"><div class="tip-n">01.</div><div class="tip-t">Keep forearm resting on a flat surface to minimize movement artifacts.</div></div>
-                    <div class="tip"><div class="tip-n">02.</div><div class="tip-t">Perform the same gesture used during enrollment (fist clench by default).</div></div>
-                    <div class="tip"><div class="tip-n">03.</div><div class="tip-t">Hold for at least 1.5 seconds while the system samples.</div></div>
-                </div>
-
                 <div class="sidebar-card" id="history-card">
-                    <h6 style="margin-bottom:12px;">RECENT ATTEMPTS</h6>
-                    <div class="history-list" id="history-list">
-                        <div style="font-size:11px; color:var(--text-muted); text-align:center; padding:10px 0;">No attempts yet</div>
-                    </div>
+                    <h6>RECENT LOGS</h6>
+                    <div class="history-list" id="history-list"></div>
                 </div>
             </div>
         </div>
@@ -308,331 +293,196 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ─── State ────────────────────────────────────────────────────────────────────
-const STATE = {
-    subjectId: null,
-    liveSamples: [],
-    collecting: false,
-    sps: 0,
-    peakArr: [],
-    history: [],
-};
+const STATE = { subjectId: null, liveSamples: [], collecting: false, spsCount: 0, peakArr: [] };
+document.getElementById('session-token').textContent = 'NV-' + Math.floor(Math.random() * 9000 + 1000);
 
-// Generate session token
-document.getElementById('session-token').textContent = 'NV-' + Math.floor(Math.random() * 9000 + 1000) + '-' + Math.random().toString(36).substr(2, 3).toUpperCase();
-
-// ─── WebSocket & Waveform ─────────────────────────────────────────────────────
 const canvas = document.getElementById('verify-scope');
 const ctx = canvas.getContext('2d');
 const SWEEP = 400;
 let waveBuf = new Float32Array(SWEEP).fill(2048);
 let waveHead = 0;
 let ws = null;
+let serialPort = null;
+let reader = null;
 
-function resizeCanvas() {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-}
-window.onresize = resizeCanvas;
-resizeCanvas();
+function resizeCanvas() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+window.onresize = resizeCanvas; resizeCanvas();
 
 function drawWave() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = '#c92a2a';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
+    ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 1.5; ctx.beginPath();
     for (let i = 0; i < SWEEP; i++) {
         const x = (i / SWEEP) * canvas.width;
         const idx = (waveHead + i) % SWEEP;
         const y = canvas.height - (waveBuf[idx] / 4095) * canvas.height;
         i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
-    ctx.stroke();
-    requestAnimationFrame(drawWave);
+    ctx.stroke(); requestAnimationFrame(drawWave);
 }
 drawWave();
 
-let spsCount = 0;
-setInterval(() => {
-    document.getElementById('v-sps').textContent = `${spsCount} Hz`;
-    spsCount = 0;
-}, 1000);
+setInterval(() => { document.getElementById('v-sps').textContent = `${STATE.spsCount} Hz`; STATE.spsCount = 0; }, 1000);
 
 function connectWS() {
-    if (ws && ws.readyState < 2) return;
+    if (ws && ws.readyState <= 1) return;
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(`${proto}://${location.host}/ws/emg/`);
-
-    ws.onopen = () => {
-        document.getElementById('ws-dot').classList.add('active');
-        document.getElementById('ws-status').innerText = 'LINK ACTIVE';
-    };
-
+    ws.onopen = () => { document.getElementById('ws-dot').classList.add('active'); document.getElementById('ws-status').innerText = 'WS ACTIVE'; };
     ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
-        const val = msg.channels[0];
-        waveBuf[waveHead] = val;
-        waveHead = (waveHead + 1) % SWEEP;
-        spsCount++;
-
-        // Live sample collection for verify
-        if (STATE.collecting) {
-            STATE.liveSamples.push(val);
-            document.getElementById('v-sample-count').textContent = STATE.liveSamples.length;
+        const vals = msg.channels || (Array.isArray(msg) ? msg : null);
+        if (vals && Array.isArray(vals)) {
+            vals.forEach(val => {
+                waveBuf[waveHead] = val; waveHead = (waveHead + 1) % SWEEP;
+                STATE.spsCount++;
+                if (STATE.collecting) { STATE.liveSamples.push(val); }
+                STATE.peakArr.push(val); if (STATE.peakArr.length > 50) STATE.peakArr.shift();
+            });
+            document.getElementById('v-sample-count').innerText = STATE.liveSamples.length;
+            const peak = Math.max(...STATE.peakArr);
+            document.getElementById('v-peak').innerText = peak.toFixed(0);
+            document.getElementById('v-peak-bar').style.width = (peak/4095*100)+'%';
         }
-
-        // Peak
-        STATE.peakArr.push(val);
-        if (STATE.peakArr.length > 150) STATE.peakArr.shift();
-        const peak = Math.max(...STATE.peakArr);
-        document.getElementById('v-peak').textContent = peak.toFixed(0);
-        document.getElementById('v-peak-bar').style.width = `${(peak / 4095 * 100).toFixed(1)}%`;
-
-        // Signal quality
-        const qual = 97 + Math.random() * 2.5;
-        document.getElementById('sig-qual').textContent = `${qual.toFixed(1)}%`;
-        document.getElementById('qual-bar').style.width = `${qual}%`;
     };
-
-    ws.onclose = () => {
-        document.getElementById('ws-dot').classList.remove('active');
-        document.getElementById('ws-status').innerText = 'DISCONNECTED';
-        ws = null;
-        setTimeout(connectWS, 3000);
-    };
+    ws.onclose = () => { document.getElementById('ws-dot').classList.remove('active'); document.getElementById('ws-status').innerText = 'WS OFFLINE'; setTimeout(connectWS, 2000); };
 }
 
-// ─── Subject Lookup ────────────────────────────────────────────────────────────
+async function startWebSerial() {
+    if (!("serial" in navigator)) { alert("WebSerial not supported"); return; }
+    try {
+        serialPort = await navigator.serial.requestPort();
+        await serialPort.open({ baudRate: 115200 });
+        document.getElementById('scan-status-text').innerText = 'Ready to Scan';
+        document.getElementById('footer-msg').innerText = 'Hardware linked. Awaiting command.';
+        document.getElementById('btn-verify-now').disabled = false;
+        const decoder = new TextDecoderStream(); 
+        serialPort.readable.pipeTo(decoder.writable);
+        const inputStream = decoder.readable.pipeThrough(new TransformStream(new LineBreakTransformer()));
+        reader = inputStream.getReader();
+        readLoop();
+    } catch (err) { console.error(err); }
+}
+
+async function readLoop() {
+    let batch = [];
+    while (serialPort && serialPort.readable) {
+        try {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value) {
+                const val = parseFloat(value.trim());
+                if (!isNaN(val)) {
+                    waveBuf[waveHead] = val; waveHead = (waveHead + 1) % SWEEP;
+                    STATE.spsCount++;
+                    if (STATE.collecting) { STATE.liveSamples.push(val); document.getElementById('v-sample-count').innerText = STATE.liveSamples.length; }
+                    batch.push(val);
+                    if (batch.length >= 10) {
+                        if (ws && ws.readyState === 1) ws.send(JSON.stringify({ channels: batch }));
+                        batch = [];
+                    }
+                    STATE.peakArr.push(val); if (STATE.peakArr.length > 50) STATE.peakArr.shift();
+                    const peak = Math.max(...STATE.peakArr);
+                    document.getElementById('v-peak').innerText = peak.toFixed(0);
+                    document.getElementById('v-peak-bar').style.width = (peak/4095*100)+'%';
+                }
+            }
+        } catch (err) { break; }
+    }
+}
+
+class LineBreakTransformer {
+    constructor() { this.container = ''; }
+    transform(chunk, controller) {
+        this.container += chunk;
+        const lines = this.container.split('\r\n');
+        this.container = lines.pop();
+        lines.forEach(line => controller.enqueue(line));
+    }
+    flush(controller) { controller.enqueue(this.container); }
+}
+
+async function runVerify() {
+    if (!STATE.subjectId) { alert("Load Subject first"); return; }
+    console.log("DEBUG: Starting verification for subject " + STATE.subjectId);
+    
+    // Ensure liveSamples is array and clear it for new scan
+    if (!STATE.liveSamples) STATE.liveSamples = [];
+    STATE.liveSamples = [];
+
+    STATE.collecting = true;
+    document.getElementById('scan-ring').classList.add('scanning');
+    document.getElementById('scan-status-text').innerText = 'CLENCH NOW!';
+    const pulseElement = document.querySelector('.status-pulse');
+    if (pulseElement) pulseElement.style.display = 'block';
+    
+    setTimeout(async () => {
+        STATE.collecting = false;
+        document.getElementById('scan-ring').classList.remove('scanning');
+        if (pulseElement) pulseElement.style.display = 'none';
+        document.getElementById('scan-status-text').innerText = 'ANALYZING...';
+        
+        // Mock data if no sensor linked (for controller testing)
+        if (STATE.liveSamples.length === 0) {
+            console.log("DEBUG: No samples found, using mock noise for demo.");
+            STATE.liveSamples = Array.from({length: 50}, () => Math.random() * 100);
+        }
+
+        try {
+            console.log("DEBUG: Sending request to /api/verify...");
+            const r = await apiFetch('/api/verify', 'POST', { subject_id: STATE.subjectId, samples: STATE.liveSamples });
+            if (!r.ok) {
+                const err = await r.json();
+                console.error("DEBUG: API Error: ", err);
+                alert("Verification Failed: " + (err.detail || "Server Error"));
+                return;
+            }
+            const res = await r.json();
+            console.log("DEBUG: Received Response: ", res);
+            displayResult(res);
+        } catch (e) {
+            console.error("DEBUG: Network Error: ", e);
+            alert("Network Error during verification.");
+        }
+    }, 2500);
+}
+
+function displayResult(res) {
+    const matched = res.match;
+    const ring = document.getElementById('scan-ring');
+    const aura = document.getElementById('viz-aura');
+    ring.className = 'scan-ring ' + (matched ? 'matched' : 'failed');
+    aura.className = 'viz-aura ' + (matched ? 'matched' : 'failed');
+    document.getElementById('scan-status-text').innerText = matched ? 'AUTHENTICATED' : 'ACCESS DENIED';
+    document.getElementById('scan-status-text').style.color = matched ? 'var(--green)' : 'var(--red)';
+    document.getElementById('result-banner').style.display = 'block';
+    document.getElementById('result-banner').className = 'result-banner ' + (matched ? 'matched' : 'failed');
+    document.getElementById('result-title').innerText = matched ? 'CONFIRMED' : 'REJECTED';
+    document.getElementById('conf-wrap').style.display = 'block';
+    document.getElementById('conf-fill').style.width = res.confidence + '%';
+    document.getElementById('conf-pct').innerText = res.confidence + '%';
+    document.getElementById('footer-msg').innerText = res.message;
+}
+
 async function lookupSubject() {
     const id = document.getElementById('verify-subject-id').value.trim();
-    if (!id) { showToast('Enter a Subject ID', 'error'); return; }
-
-    try {
-        const r = await fetch(`/api/subjects/${encodeURIComponent(id)}`);
-        if (r.ok) {
-            const data = await r.json();
-            STATE.subjectId = data.subject_id;
-            showProfile(data);
-            showToast(`Subject ${id} loaded`, 'info');
-            document.getElementById('footer-msg').textContent = `Ready to verify ${id}. Perform your registered gesture, then click Verify Now.`;
-            setScanState('ready');
-        } else {
-            showToast(`Subject "${id}" not found`, 'error');
-            document.getElementById('profile-card').style.display = 'none';
-        }
-    } catch {
-        showToast('Network error', 'error');
-    }
-}
-
-function showProfile(data) {
-    const card = document.getElementById('profile-card');
-    card.style.display = 'block';
-    const name = data.full_name || data.subject_id;
-    const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().substr(0, 2) || '??';
-    document.getElementById('profile-initials').textContent = initials;
-    document.getElementById('profile-name').textContent = name || '—';
-    document.getElementById('profile-id').textContent = data.subject_id;
-    document.getElementById('prof-bio-id').textContent = data.subject_id;
-    document.getElementById('prof-enrolled').textContent = (data.created_at || '').split(' ')[0] || '—';
-}
-
-// ─── Verify Flow ───────────────────────────────────────────────────────────────
-async function runVerify() {
-    if (!STATE.subjectId) {
-        const id = document.getElementById('verify-subject-id').value.trim();
-        if (!id) { showToast('Enter and load a Subject ID first', 'error'); return; }
-        STATE.subjectId = id;
-    }
-
-    document.getElementById('btn-verify-now').disabled = true;
-    
-    // Auto-start serial if not connected
-    if (!ws || ws.readyState !== 1) {
-        await apiFetch('/api/serial/start', 'POST', { port: '/dev/ttyACM0', baud: 115200 });
-        connectWS();
-        await sleep(800);
-    }
-
-    // Phase 1: Guided synchronization
-    setScanState('scanning');
-    document.getElementById('scan-status-text').textContent = 'READY...';
-    document.getElementById('scan-status-text').style.color = '#3b82f6';
-    document.getElementById('footer-msg').textContent = 'Prepare to perform your registered gesture...';
-    await sleep(1500);
-
-    // Phase 2: Actual collection
-    STATE.liveSamples = [];
-    STATE.collecting = true;
-    document.getElementById('v-sample-count').textContent = '0';
-    document.getElementById('scan-status-text').textContent = 'CLENCH!';
-    document.getElementById('scan-status-text').style.color = '#9b59b6';
-    document.getElementById('footer-msg').textContent = 'CLENCH NOW — Maintain tension...';
-    document.getElementById('scan-pulse').style.display = 'block';
-    
-    // Collect for 2.5 seconds
-    await sleep(2500);
-    
-    STATE.collecting = false;
-    document.getElementById('scan-pulse').style.display = 'none';
-
-    if (STATE.liveSamples.length < 50) {
-        showToast('Not enough samples — check sensor connection', 'error');
-        setScanState('ready');
+    const r = await fetch(`/api/subjects/${id}`);
+    if (r.ok) {
+        const d = await r.json(); STATE.subjectId = d.subject_id;
+        document.getElementById('profile-card').style.display = 'block';
+        document.getElementById('profile-name').innerText = d.full_name || d.subject_id;
+        document.getElementById('profile-id').innerText = d.subject_id;
         document.getElementById('btn-verify-now').disabled = false;
-        document.getElementById('footer-msg').textContent = 'Failed to collect sufficient samples.';
-        return;
-    }
-
-    // Phase 3: Analytics & Matching
-    document.getElementById('scan-status-text').textContent = 'ANALYZING...';
-    document.getElementById('scan-status-text').style.color = '#f59e0b';
-    document.getElementById('footer-msg').textContent = `${STATE.liveSamples.length} samples collected. Matching EMG signatures...`;
-
-    try {
-        const r = await apiFetch('/api/verify', 'POST', {
-            subject_id: STATE.subjectId,
-            samples: STATE.liveSamples,
-        });
-        const result = await r.json();
-
-        if (!r.ok) {
-            showToast(result.detail || 'Verification error', 'error');
-            setScanState('ready');
-            document.getElementById('btn-verify-now').disabled = false;
-            return;
-        }
-
-        displayResult(result);
-    } catch {
-        showToast('Network error during verification', 'error');
-        setScanState('ready');
-    }
-    document.getElementById('btn-verify-now').disabled = false;
+        document.getElementById('footer-msg').innerText = 'Subject loaded. Ready for scan.';
+        showToast("Subject Loaded", "success");
+    } else { showToast("Subject not found", "error"); }
 }
 
-function displayResult(result) {
-    const matched = result.match;
-    const conf = result.confidence;
-
-    // Ring
-    const ring = document.getElementById('scan-ring');
-    const icon = document.getElementById('ring-icon');
-    ring.className = `scan-ring ${matched ? 'matched' : 'failed'}`;
-    icon.className = `ring-icon ${matched ? 'matched' : 'failed'}`;
-
-    if (matched) {
-        icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>`;
-    } else {
-        icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>`;
-    }
-
-    // Status text
-    document.getElementById('scan-status-text').textContent = matched ? '✓ Identity Confirmed' : '✗ Identity Not Matched';
-    document.getElementById('scan-status-text').style.color = matched ? '#22c55e' : '#c92a2a';
-    document.getElementById('scan-sub-text').textContent = result.message;
-
-    // Confidence bar
-    const confWrap = document.getElementById('conf-wrap');
-    confWrap.style.display = 'block';
-    setTimeout(() => {
-        const fill = document.getElementById('conf-fill');
-        fill.style.width = `${conf}%`;
-        fill.className = `conf-fill ${conf >= 70 ? 'high' : conf >= 40 ? 'mid' : 'low'}`;
-        document.getElementById('conf-pct').textContent = `${conf}%`;
-    }, 100);
-
-    // Result banner
-    const banner = document.getElementById('result-banner');
-    banner.style.display = 'block';
-    banner.className = `result-banner ${matched ? 'matched' : 'failed'}`;
-    document.getElementById('result-title').textContent = matched ? `✓ AUTHENTICATED — ${result.subject_id}` : `✗ ACCESS DENIED`;
-    document.getElementById('result-title').style.color = matched ? '#22c55e' : '#c92a2a';
-    document.getElementById('result-msg').textContent = `Confidence: ${conf}% | Samples: ${STATE.liveSamples.length}`;
-
-    // Footer
-    document.getElementById('footer-msg').textContent = matched
-        ? `Identity confirmed with ${conf}% confidence.`
-        : `No match — confidence only ${conf}%. Try again.`;
-
-    // History
-    addHistory(result.subject_id, matched, conf);
-    showToast(matched ? `✓ ${result.subject_id} authenticated (${conf}%)` : `✗ Identity not matched (${conf}%)`, matched ? 'success' : 'error');
+function showToast(m, t) { const tr = document.getElementById('toast'); tr.innerText = m; tr.className='toast show '+t; setTimeout(()=>tr.classList.remove('show'), 3000); }
+async function apiFetch(u, m, b) {
+    const csrf = document.cookie.split('; ').find(r => r.startsWith('csrftoken='))?.split('=')[1];
+    return fetch(u, { method: m, headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf }, body: JSON.stringify(b) });
 }
-
-function setScanState(state) {
-    const ring = document.getElementById('scan-ring');
-    const text = document.getElementById('scan-status-text');
-    const sub  = document.getElementById('scan-sub-text');
-    const icon = document.getElementById('ring-icon');
-
-    ring.className = `scan-ring${state === 'scanning' ? ' scanning' : ''}`;
-    icon.className = 'ring-icon';
-    icon.style.color = '';
-
-    if (state === 'ready') {
-        text.textContent = 'Ready to Scan';
-        text.style.color = '';
-        sub.textContent = STATE.subjectId
-            ? `Subject: ${STATE.subjectId} — perform gesture then click Verify Now.`
-            : 'Enter a subject ID above and press Verify Now.';
-        icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A10.003 10.003 0 0112 3v0c4.783 0 8.832 3.357 9.8 7.824M12 11a10.003 10.003 0 00-9.8 7.824M12 11V3"></path>`;
-        document.getElementById('conf-wrap').style.display = 'none';
-        document.getElementById('result-banner').style.display = 'none';
-        document.getElementById('scan-status-text').style.color = '';
-    } else if (state === 'scanning') {
-        text.textContent = 'Scanning…';
-        text.style.color = '#f59e0b';
-        sub.textContent = 'Collecting EMG — perform your registered gesture now.';
-        icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>`;
-    }
-}
-
-function addHistory(subjectId, matched, conf) {
-    const list = document.getElementById('history-list');
-    const now = new Date().toLocaleTimeString();
-    const item = document.createElement('div');
-    item.className = 'history-item';
-    item.innerHTML = `
-        <span>${subjectId} <span style="color:var(--text-muted); font-weight:500">${now}</span></span>
-        <span class="badge ${matched ? 'pass' : 'fail'}">${matched ? `PASS ${conf}%` : `FAIL ${conf}%`}</span>
-    `;
-    if (list.querySelector('div[style]')) list.innerHTML = '';
-    list.prepend(item);
-}
-
-// ─── Helpers ───────────────────────────────────────────────────────────────────
-function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-
-function showToast(msg, type = 'info') {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.className = `toast ${type} show`;
-    setTimeout(() => t.classList.remove('show'), 3500);
-}
-
-async function apiFetch(url, method = 'GET', body = null) {
-    const csrftoken = document.cookie.split('; ').find(r => r.startsWith('csrftoken='))?.split('=')[1];
-    const opts = {
-        method,
-        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken || '' },
-    };
-    if (body !== null) opts.body = JSON.stringify(body);
-    return fetch(url, opts);
-}
-
-// ─── Init ─────────────────────────────────────────────────────────────────────
 connectWS();
-// Auto-start serial probe for live waveform
-setTimeout(async () => {
-    await apiFetch('/api/serial/start', 'POST', { port: '/dev/ttyACM0', baud: 115200 });
-    connectWS();
-}, 800);
-
-// Allow Enter key on subject input
-document.getElementById('verify-subject-id').addEventListener('keydown', e => {
-    if (e.key === 'Enter') lookupSubject();
-});
 </script>
 </body>
 </html>
