@@ -1,0 +1,44 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# SQLite database
+db.sqlite3
+
+# Media and Static files (if generated during deployment and not needed in repo)
+# If you are using an external framework for the UI and push the compiled static, you can remove 'static_cdn' and 'media'
+static_cdn/
+media/
+# or if you want to ignore everything in media folder but keep the folder itself
+# media/*
+# !media/.gitkeep 
+
+# IDE-specific files (e.g., VS Code, PyCharm)
+.vscode/
+.idea/
+
+# Operating System files
+.DS_Store
+
+# Sensitive information/local settings
+local_settings.py
+
+# Logs and Documentation
+*.log
+*.pot
+build/
+dist/
+
+# Django migration files should *not* be ignored as they are part of the codebase
+# If they are already tracked, you need to stop tracking them using `git rm --cached`
+# migrations/ 

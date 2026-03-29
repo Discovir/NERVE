@@ -1,0 +1,862 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enroll — BIO-EMG VANGUARD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #c92a2a;
+            --red-hover: #b02525;
+            --bg: #f8f9fa;
+            --sidebar-bg: #fff;
+            --sidebar-width: 280px;
+            --border: #ececec;
+            --text-main: #1a1a1a;
+            --text-muted: #868e96;
+            --green: #22c55e;
+            --purple: #9b59b6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); display: flex; height: 100vh; overflow: hidden; color: var(--text-main); }
+
+        /* Sidebar */
+        aside { width: var(--sidebar-width); background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 30px 0; flex-shrink: 0; }
+        .logo-area { padding: 0 30px 40px; }
+        .logo-area h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+        .system-access { padding: 20px 30px; display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+        .access-icon { width: 40px; height: 40px; background: #f1f3f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .access-info h6 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .access-info p { font-size: 11px; color: var(--text-muted); }
+        .nav-group { flex-grow: 1; padding: 0 15px; }
+        .nav-item { display: flex; align-items: center; gap: 15px; padding: 12px 20px; text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 700; border-radius: 8px; margin-bottom: 5px; transition: 0.2s; border-right: 3px solid transparent;}
+        .nav-item.active { background: #fffcfc; color: var(--red); border-right: 3px solid var(--red); }
+        .nav-item svg { width: 18px; height: 18px; opacity: 0.7; flex-shrink: 0; }
+        .nav-item.active svg { opacity: 1; stroke: var(--red); }
+        .emergency-btn { margin: 20px 25px; background: var(--red); color: white; padding: 14px; border-radius: 8px; border: none; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;}
+        .emergency-btn:hover { background: var(--red-hover); box-shadow: 0 4px 12px rgba(201, 42, 42, 0.2); }
+
+        /* Main */
+        .main-wrapper { flex-grow: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .top-bar { height: 75px; background: #fff; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; flex-shrink: 0; }
+        .top-left-tabs { display: flex; gap: 30px; }
+        .tab-link { text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 600; padding: 25px 0; position: relative; }
+        .tab-link.active { color: var(--red); }
+        .tab-link.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--red); }
+        .top-right { display: flex; align-items: center; gap: 20px; }
+        .status-pill { background: #f1f3f5; border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 10px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .status-dot { width: 6px; height: 6px; background: #adb5bd; border-radius: 50%; transition: background 0.3s; }
+        .status-dot.active { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+        .content { padding: 40px 60px; }
+        .enroll-grid { display: grid; grid-template-columns: 300px 1fr 300px; gap: 30px; }
+
+        /* Left Config */
+        .config-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 25px; margin-bottom: 20px; }
+        .config-card h3 { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .field-group { margin-bottom: 16px; }
+        .field-label { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.5px; }
+        .field-input, .field-select { width: 100%; background: #f8f9fa; border: 1px solid var(--border); padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; transition: border-color 0.2s; }
+        .field-input:focus, .field-select:focus { outline: none; border-color: var(--red); background: #fff; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .port-row { display: flex; gap: 8px; align-items: flex-end; }
+        .port-row .field-input { flex-grow: 1; }
+        .btn-sm { padding: 10px 14px; background: #f1f3f5; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+        .btn-sm:hover { background: #e9ecef; }
+        .btn-sm.red { background: var(--red); color: #fff; border-color: var(--red); }
+        .btn-sm.red:hover { background: var(--red-hover); }
+
+        /* Progress Steps */
+        .progress-section { padding: 20px 0 0; }
+        .progress-section h4 { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 20px; }
+        .step { display: flex; gap: 14px; margin-bottom: 20px; align-items: flex-start; opacity: 0.4; transition: opacity 0.3s; }
+        .step.done, .step.active { opacity: 1; }
+        .step-marker { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.3s; font-size: 10px; font-weight: 700; }
+        .step.done .step-marker { background: var(--green); border-color: var(--green); color: #fff; }
+        .step.active .step-marker { border-color: var(--red); color: var(--red); }
+        .step-text h4 { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 0; }
+        .step-text p { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+        /* Central Visualizer */
+        .viz-container { background: #111; border-radius: 16px; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; position: relative; overflow: hidden; margin-bottom: 20px; }
+        .viz-header { position: absolute; top: 25px; left: 25px; right: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .network-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); font-size: 10px; font-weight: 700; padding: 5px 12px; border-radius: 4px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+        .recording-pill { font-size: 10px; font-weight: 800; color: var(--red); display: flex; align-items: center; gap: 8px; text-transform: uppercase; opacity: 0; transition: opacity 0.3s; }
+        .recording-pill.active { opacity: 1; }
+        .recording-dot { width: 6px; height: 6px; background: var(--red); border-radius: 50%; animation: pulse-red 1s infinite; }
+        @keyframes pulse-red { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+        /* Phase Display */
+        .phase-display { text-align: center; z-index: 1; }
+        .phase-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 16px; color: rgba(255,255,255,0.4); font-family: 'JetBrains Mono', monospace; transition: color 0.3s; }
+        .phase-label.ready { color: #4ecca3; }
+        .phase-label.clench { color: var(--purple); }
+        .phase-label.rest { color: #40c4ff; }
+        .phase-label.done { color: var(--green); }
+        .big-countdown { font-size: 100px; font-weight: 800; line-height: 1; letter-spacing: -4px; font-family: 'Inter', sans-serif; color: #fff; transition: color 0.3s; }
+        .big-countdown.clench { color: var(--purple); }
+        .big-countdown.ready { color: #4ecca3; }
+        .rep-counter { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; font-family: 'JetBrains Mono', monospace; }
+
+        /* Timer bar */
+        .timer-bar-wrap { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.06); }
+        .timer-bar-fill { height: 100%; background: var(--purple); width: 0%; transition: width 0.05s linear; }
+
+        /* Waveform canvas */
+        .waveform-wrap { position: absolute; bottom: 20px; left: 20px; right: 20px; height: 80px; opacity: 0.6; }
+        canvas#enroll-scope { width: 100%; height: 100%; }
+
+        .instruction-box { position: absolute; bottom: 85px; left: 25px; right: 25px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; }
+        .instr-icon { width: 32px; height: 32px; background: rgba(155,89,182,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--purple); }
+        .instr-text h6 { font-size: 10px; font-weight: 800; margin-bottom: 2px; color: rgba(255,255,255,0.9); }
+        .instr-text p { font-size: 9px; color: rgba(255,255,255,0.5); line-height: 1.3; }
+
+        .graph-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 25px; height: 260px; position: relative; }
+        .graph-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .graph-card-header h5 { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        canvas#large-enroll-scope { width: 100%; height: 180px; }
+
+        /* Right Stats */
+        .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+        .stat-card h5 { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .stat-val-large { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--red); }
+        .stat-unit { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-left: 4px; }
+        .v-bar { height: 5px; background: #f1f3f5; border-radius: 3px; margin-top: 12px; overflow: hidden; }
+        .v-bar-fill { height: 100%; background: var(--red); width: 0%; transition: width 0.15s; }
+
+        .rep-dots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+        .rep-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: var(--text-muted); transition: all 0.3s; }
+        .rep-dot.done { background: var(--green); border-color: var(--green); color: #fff; }
+        .rep-dot.active { border-color: var(--red); color: var(--red); animation: dot-pulse 1s infinite; }
+        @keyframes dot-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+        .btn-primary { background: var(--red); color: #fff; border: none; padding: 15px; border-radius: 8px; font-weight: 700; width: 100%; margin: 15px 0 8px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s; }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-primary:not(:disabled):hover { background: var(--red-hover); box-shadow: 0 4px 14px rgba(201,42,42,0.3); }
+        .btn-secondary { width: 100%; background: #f8f9fa; border: 1px solid var(--border); padding: 13px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; transition: 0.2s; }
+        .btn-secondary:hover { background: #e9ecef; }
+        .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .toast { position: fixed; bottom: 30px; right: 30px; padding: 14px 22px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #fff; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.35s; pointer-events: none; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: #22c55e; }
+        .toast.error { background: var(--red); }
+        .toast.info { background: #3b82f6; }
+
+        .page-header { margin-bottom: 30px; }
+        .page-header .label { font-size: 11px; font-weight: 800; color: var(--red); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+        .page-header h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 10px; }
+        .page-header p { font-size: 13px; color: var(--text-muted); max-width: 650px; line-height: 1.6; }
+
+        .signal-mini { display: flex; align-items: flex-end; gap: 3px; height: 60px; }
+        .sig-b { width: 8px; background: var(--red); border-radius: 4px 4px 0 0; opacity: 0.8; transition: height 0.1s; }
+    </style>
+</head>
+<body>
+
+<aside>
+    <div class="logo-area"><h1>BIO-EMG VANGUARD</h1></div>
+    <div class="system-access">
+        <div class="access-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A10.003 10.003 0 0112 3v0c4.783 0 8.832 3.357 9.8 7.824M12 11a10.003 10.003 0 00-9.8 7.824M12 11V3"></path></svg></div>
+        <div class="access-info"><h6>SYSTEM ACCESS</h6><p>Level 4 Clearance</p></div>
+    </div>
+    <div class="nav-group">
+        <a href="/dashboard" class="nav-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>DASHBOARD</a>
+        <a href="/enroll" class="nav-item active"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>ENROLL</a>
+        <a href="/verify" class="nav-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>BIOMETRIC SCAN</a>
+        <a href="/dashboard" class="nav-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>DASHBOARD</a>
+    </div>
+    <button class="emergency-btn">EMERGENCY LOCK</button>
+</aside>
+
+<div class="main-wrapper">
+    <nav class="top-bar">
+        <div class="top-left-tabs">
+            <a href="/dashboard" class="tab-link">Monitor</a>
+            <a href="/enroll" class="tab-link active">Enroll</a>
+            <a href="/verify" class="tab-link">Verify</a>
+        </div>
+        <div class="top-right">
+            <div class="status-pill">
+                <span class="status-dot" id="ws-dot"></span>
+                <span id="ws-status">OFFLINE</span>
+            </div>
+            <div style="width:32px; height:32px; background:#343a40; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:800">ET</div>
+        </div>
+    </nav>
+
+    <section class="content">
+        <div class="page-header">
+            <div class="label">PHASE 02 / ENROLLMENT</div>
+            <h1>EMG Data Collection</h1>
+            <p>Register a new subject and collect 10 reps of EMG data. Follow the guided clench/release protocol. Data is stored to the database and available to export as CSV.</p>
+        </div>
+
+        <div class="enroll-grid">
+            <!-- LEFT: Config -->
+            <div class="left-section">
+                <div class="config-card">
+                    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>Subject Identity</h3>
+                    <div class="field-group">
+                        <label class="field-label">Subject ID <span style="color:var(--red)">*</span></label>
+                        <input type="text" class="field-input" id="subject-id" placeholder="e.g. SUB_0921" value="SUB_001">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Full Name</label>
+                        <input type="text" class="field-input" id="full-name" placeholder="Optional">
+                    </div>
+                    <button class="btn-sm red" id="btn-register" onclick="registerSubject()" style="width:100%">REGISTER SUBJECT</button>
+                    <div id="reg-status" style="font-size:11px; margin-top:10px; color:var(--text-muted); min-height:16px;"></div>
+                </div>
+
+                <div class="config-card">
+                    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"></path></svg>Session Config</h3>
+                    <div class="field-group">
+                        <label class="field-label">Serial Port</label>
+                        <div class="port-row">
+                            <select class="field-select" id="serial-port" style="font-family:'JetBrains Mono',monospace; font-size:11px;">
+                                <option value="/dev/ttyACM0">/dev/ttyACM0</option>
+                                <option value="SIM">SIM (Simulation)</option>
+                            </select>
+                            <button class="btn-sm" onclick="refreshPorts()" title="Refresh ports">⟳</button>
+                            <button class="btn-sm" onclick="startProbe()">▶</button>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Gesture</label>
+                        <select class="field-select" id="gesture">
+                            <option value="fist_clench">fist_clench</option>
+                            <option value="wrist_flex">wrist_flex</option>
+                            <option value="wrist_extend">wrist_extend</option>
+                            <option value="finger_spread">finger_spread</option>
+                            <option value="pinch">pinch</option>
+                        </select>
+                    </div>
+                    <div class="two-col">
+                        <div class="field-group">
+                            <label class="field-label">Reps</label>
+                            <input type="number" class="field-input" id="reps-target" value="10" min="1" max="50">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Sec / Rep</label>
+                            <input type="number" class="field-input" id="sec-per-rep" value="3" min="1" max="10">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-section" style="padding:0;">
+                    <div class="config-card" style="padding:20px 25px;">
+                        <h4 style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:20px;">Workflow Progress</h4>
+                        <div class="step" id="step-1">
+                            <div class="step-marker">1</div>
+                            <div class="step-text"><h4>Register Subject</h4><p>Set subject ID & name</p></div>
+                        </div>
+                        <div class="step" id="step-2">
+                            <div class="step-marker">2</div>
+                            <div class="step-text"><h4>Connect Serial</h4><p>Start EMG stream from device</p></div>
+                        </div>
+                        <div class="step" id="step-3">
+                            <div class="step-marker">3</div>
+                            <div class="step-text"><h4>Signal Acquisition</h4><p id="step-3-detail">Complete 10 reps</p></div>
+                        </div>
+                        <div class="step" id="step-4">
+                            <div class="step-marker">4</div>
+                            <div class="step-text"><h4>Export CSV</h4><p>Download session data</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER: Visualizer -->
+            <div class="center-section">
+                <div class="viz-container" id="viz">
+                    <div class="viz-header">
+                        <div class="network-pill" id="device-label">NOT CONNECTED</div>
+                        <div class="recording-pill" id="rec-pill"><span class="recording-dot"></span>RECORDING</div>
+                    </div>
+
+                    <div class="phase-display">
+                        <div class="phase-label" id="phase-label">IDLE</div>
+                        <div class="big-countdown" id="big-countdown">—</div>
+                        <div class="rep-counter" id="rep-counter"></div>
+                    </div>
+
+                    <div class="instruction-box" id="instr-box">
+                        <div class="instr-icon">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="instr-text">
+                            <h6 id="instr-title">Ready to Begin</h6>
+                            <p id="instr-body">Register a subject and press <strong>Start Session</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="waveform-wrap" style="display: none;">
+                        <canvas id="enroll-scope"></canvas>
+                    </div>
+
+                    <div class="timer-bar-wrap">
+                        <div class="timer-bar-fill" id="timer-bar"></div>
+                    </div>
+                </div>
+
+                <!-- NEW LARGE GRAPH -->
+                <div class="graph-card">
+                    <div class="graph-card-header">
+                        <h5>LIVE SIGNAL VISUALIZER (mV)</h5>
+                        <div style="font-size:10px; font-weight:700; color:var(--text-muted)">SCALE: 0 - 4095 ADC</div>
+                    </div>
+                    <canvas id="large-enroll-scope"></canvas>
+                </div>
+            </div>
+
+            <!-- RIGHT: Stats -->
+            <div class="right-section">
+                <div class="stat-card">
+                    <h5>PEAK VALUE <span style="color:var(--text-muted); font-weight:500" id="sps-val">0 Hz</span></h5>
+                    <div class="stat-val-large" id="peak-v">0<span class="stat-unit">ADC</span></div>
+                    <div class="v-bar"><div class="v-bar-fill" id="peak-bar"></div></div>
+                </div>
+
+                <div class="stat-card">
+                    <h5>REP PROGRESS</h5>
+                    <div class="rep-dots" id="rep-dots"></div>
+                </div>
+
+                <div class="stat-card">
+                    <h5>SIGNAL RMS</h5>
+                    <div class="signal-mini" id="signal-mini">
+                        <div class="sig-b" style="height:20px"></div>
+                        <div class="sig-b" style="height:35px"></div>
+                        <div class="sig-b" style="height:50px"></div>
+                        <div class="sig-b" style="height:40px"></div>
+                        <div class="sig-b" style="height:55px"></div>
+                        <div class="sig-b" style="height:30px"></div>
+                        <div class="sig-b" style="height:48px"></div>
+                        <div class="sig-b" style="height:22px"></div>
+                    </div>
+                    <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:10px">
+                        NOISE FLOOR <span style="color:var(--text-main); margin-left:8px" id="rms-val">—</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="btn-start" onclick="startSession()" disabled>
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                    START SESSION
+                </button>
+                <button class="btn-secondary" id="btn-stop" onclick="stopSession()" disabled>STOP</button>
+                <button class="btn-secondary" id="btn-export" onclick="exportCSV()" disabled style="margin-top:8px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    EXPORT CSV
+                </button>
+
+                <div id="session-stats" style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:16px; line-height:1.8; display:none;">
+                    <div>SESSION ID <span style="color:var(--text-main); float:right" id="stat-sid">—</span></div>
+                    <div>SAMPLES <span style="color:var(--text-main); float:right" id="stat-samples">0</span></div>
+                    <div>SUBJECT <span style="color:var(--text-main); float:right" id="stat-subj">—</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+const STATE = {
+    subjectId: '',
+    sessionId: null,
+    running: false,
+    currentRep: 0,
+    totalReps: 10,
+    sampleBuffer: [],   // live samples [raw_value, ...]
+    phase: 'idle',      // idle | ready | clench | rest | done
+    sps: 0,
+    peakArr: [],
+    rmsArr: [],
+    stepsDone: new Set(),
+};
+
+// ─── WebSocket & Waveform ─────────────────────────────────────────────────────
+const canvas = document.getElementById('enroll-scope');
+const ctx = canvas.getContext('2d');
+const largeCanvas = document.getElementById('large-enroll-scope');
+const lctx = largeCanvas.getContext('2d');
+const SWEEP = 600;
+let waveBuf = new Float32Array(SWEEP).fill(2048);
+let waveHead = 0;
+let ws = null;
+
+function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    largeCanvas.width = largeCanvas.offsetWidth;
+    largeCanvas.height = largeCanvas.offsetHeight;
+}
+window.onresize = resizeCanvas;
+resizeCanvas();
+
+function drawWave() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    lctx.clearRect(0, 0, largeCanvas.width, largeCanvas.height);
+    
+    const phase = STATE.phase;
+    const lineColor = phase === 'clench' ? '#9b59b6' : phase === 'rest' ? '#40c4ff' : '#c92a2a';
+    
+    // Draw on Small Canvas (hidden now but keeping logic)
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < SWEEP; i++) {
+        const x = (i / SWEEP) * canvas.width;
+        const idx = (waveHead + i) % SWEEP;
+        const y = canvas.height - (waveBuf[idx] / 4095) * canvas.height;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Draw on Large Canvas
+    lctx.strokeStyle = '#f1f3f5';
+    lctx.lineWidth = 1;
+    lctx.beginPath();
+    lctx.moveTo(0, largeCanvas.height/2);
+    lctx.lineTo(largeCanvas.width, largeCanvas.height/2);
+    lctx.stroke();
+
+    lctx.strokeStyle = lineColor;
+    lctx.lineWidth = 2.5;
+    lctx.beginPath();
+    for (let i = 0; i < SWEEP; i++) {
+        const x = (i / SWEEP) * largeCanvas.width;
+        const idx = (waveHead + i) % SWEEP;
+        const y = largeCanvas.height - (waveBuf[idx] / 4095) * largeCanvas.height;
+        i === 0 ? lctx.moveTo(x, y) : lctx.lineTo(x, y);
+    }
+    lctx.stroke();
+
+    requestAnimationFrame(drawWave);
+}
+drawWave();
+
+let spsCount = 0;
+setInterval(() => {
+    STATE.sps = spsCount;
+    document.getElementById('sps-val').innerText = `${spsCount} Hz`;
+    spsCount = 0;
+}, 1000);
+
+function connectWS() {
+    if (ws && ws.readyState < 2) return;
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/ws/emg/`);
+
+    ws.onopen = () => {
+        document.getElementById('ws-dot').classList.add('active');
+        document.getElementById('ws-status').innerText = 'LINK ACTIVE';
+        document.getElementById('device-label').innerText = 'EMG SENSOR ONLINE';
+        markStep(2);
+        showToast('EMG Signal Link established', 'success');
+    };
+
+    ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        const val = msg.channels[0];
+        waveBuf[waveHead] = val;
+        waveHead = (waveHead + 1) % SWEEP;
+        spsCount++;
+
+        // Live recording accumulator
+        if (STATE.running && STATE.phase === 'clench') {
+            STATE.sampleBuffer.push(val);
+        }
+
+        // Peak
+        STATE.peakArr.push(val);
+        if (STATE.peakArr.length > 100) STATE.peakArr.shift();
+        const peak = Math.max(...STATE.peakArr);
+        document.getElementById('peak-v').innerHTML = `${peak.toFixed(0)}<span class="stat-unit">ADC</span>`;
+        document.getElementById('peak-bar').style.width = `${(peak / 4095 * 100).toFixed(1)}%`;
+
+        // RMS mini bars
+        STATE.rmsArr.push(val);
+        if (STATE.rmsArr.length > 8) STATE.rmsArr.shift();
+        updateMiniSignal(STATE.rmsArr);
+        const rms = Math.sqrt(STATE.rmsArr.reduce((s, v) => s + v * v, 0) / STATE.rmsArr.length);
+        document.getElementById('rms-val').innerText = `${rms.toFixed(0)} ADC`;
+    };
+
+    ws.onclose = () => {
+        document.getElementById('ws-dot').classList.remove('active');
+        document.getElementById('ws-status').innerText = 'DISCONNECTED';
+        document.getElementById('device-label').innerText = 'NOT CONNECTED';
+        ws = null;
+        setTimeout(connectWS, 3000);
+    };
+}
+
+function updateMiniSignal(arr) {
+    const bars = document.querySelectorAll('.sig-b');
+    const bucketSize = Math.max(1, SWEEP / bars.length);
+    bars.forEach((b, i) => {
+        const slice = waveBuf.slice(
+            Math.floor(i * SWEEP / bars.length),
+            Math.floor((i + 1) * SWEEP / bars.length)
+        );
+        const peak = slice.length ? Math.max(...slice) : 2048;
+        b.style.height = Math.max(4, (peak / 4095) * 56) + 'px';
+    });
+}
+
+// ─── Subject Registration ─────────────────────────────────────────────────────
+async function registerSubject() {
+    const subjectId = document.getElementById('subject-id').value.trim();
+    const fullName  = document.getElementById('full-name').value.trim();
+    if (!subjectId) { showToast('Subject ID is required', 'error'); return; }
+
+    document.getElementById('btn-register').disabled = true;
+    document.getElementById('reg-status').innerText = 'Registering...';
+
+    try {
+        const r = await apiFetch('/api/subjects/create', 'POST', { subject_id: subjectId, full_name: fullName });
+        if (r.ok) {
+            const data = await r.json();
+            STATE.subjectId = subjectId;
+            document.getElementById('reg-status').innerHTML = `<span style="color:#22c55e">✓ Registered: ${data.subject_id}</span>`;
+            showToast(`Subject ${subjectId} registered`, 'success');
+            markStep(1);
+            updateStartBtn();
+        } else {
+            const err = await r.json();
+            if (r.status === 409) {
+                // Already exists — still allow using it
+                STATE.subjectId = subjectId;
+                document.getElementById('reg-status').innerHTML = `<span style="color:#f59e0b">⚠ Already exists — using ${subjectId}</span>`;
+                markStep(1);
+                updateStartBtn();
+            } else {
+                document.getElementById('reg-status').innerHTML = `<span style="color:var(--red)">${err.detail || 'Registration failed'}</span>`;
+            }
+        }
+    } catch(ex) {
+        document.getElementById('reg-status').innerHTML = `<span style="color:var(--red)">Network error</span>`;
+    }
+    document.getElementById('btn-register').disabled = false;
+}
+
+// ─── Serial Probe ─────────────────────────────────────────────────────────────
+async function refreshPorts() {
+    try {
+        const r = await fetch('/api/ports');
+        if (r.ok) {
+            const data = await r.json();
+            const sel = document.getElementById('serial-port');
+            const current = sel.value;
+            sel.innerHTML = '';
+            if (data.ports.length === 0) {
+                sel.innerHTML = '<option value="/dev/ttyACM0">/dev/ttyACM0</option><option value="SIM">SIM (Simulation)</option>';
+            } else {
+                data.ports.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p; opt.textContent = p;
+                    if (p === current) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+                // Always provide SIM as fallback
+                const sim = document.createElement('option');
+                sim.value = 'SIM'; sim.textContent = 'SIM (Simulation)';
+                sel.appendChild(sim);
+            }
+            showToast(`Found ${data.ports.length} port(s)`, 'info');
+        }
+    } catch {
+        showToast('Cannot list ports', 'error');
+    }
+}
+
+async function startProbe() {
+    const port = document.getElementById('serial-port').value || '/dev/ttyACM0';
+    showToast(`Starting serial on ${port}...`, 'info');
+    try {
+        const r = await apiFetch('/api/serial/start', 'POST', { port, baud: 115200 });
+        if (r.ok) {
+            showToast('Serial reader started', 'success');
+            connectWS();
+        } else {
+            showToast('Failed to start serial', 'error');
+        }
+    } catch {
+        connectWS(); // Try WS anyway (sim mode)
+    }
+}
+
+// ─── Session Orchestration ─────────────────────────────────────────────────────
+async function startSession() {
+    if (!STATE.subjectId) { showToast('Register a subject first', 'error'); return; }
+
+    const reps = parseInt(document.getElementById('reps-target').value) || 10;
+    const secPerRep = parseInt(document.getElementById('sec-per-rep').value) || 3;
+    const gesture = document.getElementById('gesture').value;
+    STATE.totalReps = reps;
+    STATE.currentRep = 0;
+
+    // Auto-start serial if not connected
+    if (!ws || ws.readyState !== 1) {
+        const port = document.getElementById('serial-port').value || '/dev/ttyACM0';
+        await apiFetch('/api/serial/start', 'POST', { port, baud: 115200 });
+        connectWS();
+        await new Promise(r => setTimeout(r, 1000)); // wait for link
+    }
+
+    // Create session via API
+    const r = await apiFetch('/api/session/start', 'POST', {
+        subject_id: STATE.subjectId,
+        session_type: 'enroll',
+        gesture,
+        reps_target: reps,
+        sec_per_rep: secPerRep,
+    });
+    if (!r.ok) {
+        const err = await r.json();
+        showToast(err.detail || 'Cannot start session', 'error'); 
+        document.getElementById('btn-start').disabled = false;
+        return;
+    }
+    const data = await r.json();
+    STATE.sessionId = data.id;
+    document.getElementById('stat-sid').innerText = STATE.sessionId;
+    document.getElementById('stat-subj').innerText = STATE.subjectId;
+    document.getElementById('session-stats').style.display = 'block';
+
+    // Reset buffer
+    STATE.sampleBuffer = [];
+
+    // Build rep dots
+    buildRepDots(reps);
+
+    // Disable controls
+    document.getElementById('btn-start').disabled = true;
+    document.getElementById('btn-stop').disabled = false;
+    document.getElementById('btn-export').disabled = true;
+    STATE.running = true;
+
+    // Run the session loop async (non-blocking via setTimeout chains)
+    runSessionLoop(reps, secPerRep);
+}
+
+function runSessionLoop(totalReps, secPerRep) {
+    const COUNTDOWN_SECS = 1.5;
+    const REST_SECS = 2.0;
+    let rep = 0;
+    let repSamples = []; // samples for current rep
+
+    function doNextRep() {
+        if (!STATE.running || rep >= totalReps) {
+            finishSession();
+            return;
+        }
+        rep++;
+        STATE.currentRep = rep;
+        repSamples = [];
+
+        // Mark dot active
+        updateRepDot(rep - 1, 'active');
+        setPhase('ready', 'GET READY', rep, totalReps);
+        setInstruction('Prepare your forearm', `Rep ${rep} of ${totalReps} — relax your hand, get ready to clench.`);
+
+        countdownTimer(COUNTDOWN_SECS, () => {
+            if (!STATE.running) return;
+            setPhase('clench', 'CLENCH', rep, totalReps);
+            setInstruction('CLENCH YOUR FIST', 'Close hand firmly. Maintain steady tension until timer expires.');
+            document.getElementById('rec-pill').classList.add('active');
+
+            // Collect samples during clench
+            const samplesBefore = STATE.sampleBuffer.length;
+            countdownTimer(secPerRep, () => {
+                if (!STATE.running) return;
+                document.getElementById('rec-pill').classList.remove('active');
+
+                // Extract samples for this rep
+                const newSamples = STATE.sampleBuffer.slice(samplesBefore);
+                repSamples = newSamples;
+
+                // Bulk push samples to DB
+                if (STATE.sessionId && repSamples.length > 0) {
+                    const ts = Date.now();
+                    const payload = repSamples.map((v, i) => ({
+                        timestamp: ts + i,
+                        raw_value: v,
+                        rep_number: rep,
+                        phase: 'clench'
+                    }));
+                    apiFetch(`/api/session/${STATE.sessionId}/samples/bulk`, 'POST', payload)
+                        .then(r => r.json())
+                        .then(d => {
+                            const count = parseInt(document.getElementById('stat-samples').innerText) || 0;
+                            document.getElementById('stat-samples').innerText = count + repSamples.length;
+                        });
+                }
+
+                markRepDone(rep - 1);
+                document.getElementById('step-3-detail').innerText = `${rep} / ${totalReps} reps done`;
+
+                // Rest phase (skip after last rep)
+                if (rep < totalReps) {
+                    setPhase('rest', 'RELEASE', rep, totalReps);
+                    setInstruction('RELEASE & REST', `Good! ${totalReps - rep} reps remaining. Relax your hand.`);
+                    countdownTimer(REST_SECS, doNextRep);
+                } else {
+                    doNextRep(); // triggers finishSession
+                }
+            });
+        });
+    }
+
+    doNextRep();
+}
+
+function countdownTimer(duration, onDone) {
+    const TICK_MS = 50;
+    const bar = document.getElementById('timer-bar');
+    const countdown = document.getElementById('big-countdown');
+    const t0 = performance.now();
+
+    function tick() {
+        if (!STATE.running) { bar.style.width = '0%'; return; }
+        const elapsed = (performance.now() - t0) / 1000;
+        const remain = Math.max(0, duration - elapsed);
+        const frac = Math.min(1, elapsed / duration);
+        bar.style.width = `${frac * 100}%`;
+        countdown.textContent = remain > 0 ? remain.toFixed(1) : '0.0';
+        if (elapsed < duration) {
+            setTimeout(tick, TICK_MS);
+        } else {
+            bar.style.width = '100%';
+            countdown.textContent = '0.0';
+            onDone();
+        }
+    }
+    tick();
+}
+
+async function finishSession() {
+    STATE.running = false;
+    if (STATE.sessionId) {
+        await apiFetch(`/api/session/${STATE.sessionId}/stop`, 'POST', {});
+    }
+    setPhase('done', 'DONE!', STATE.totalReps, STATE.totalReps);
+    setInstruction('Session Complete!', `All ${STATE.totalReps} reps collected. You can now export your data as CSV.`);
+    document.getElementById('rec-pill').classList.remove('active');
+    document.getElementById('timer-bar').style.width = '100%';
+    document.getElementById('big-countdown').textContent = '✓';
+    document.getElementById('btn-start').disabled = false;
+    document.getElementById('btn-stop').disabled = true;
+    document.getElementById('btn-export').disabled = false;
+    markStep(3);
+    markStep(4);
+    showToast('Session complete! Data saved to database.', 'success');
+}
+
+function stopSession() {
+    STATE.running = false;
+    document.getElementById('rec-pill').classList.remove('active');
+    setPhase('idle', '—', 0, 0);
+    setInstruction('Session Stopped', 'Press Start Session to begin a new recording.');
+    document.getElementById('btn-start').disabled = false;
+    document.getElementById('btn-stop').disabled = true;
+    if (STATE.sessionId) {
+        apiFetch(`/api/session/${STATE.sessionId}/stop`, 'POST', {});
+    }
+    showToast('Session stopped', 'error');
+}
+
+function exportCSV() {
+    if (!STATE.sessionId) { showToast('No session to export', 'error'); return; }
+    window.open(`/api/session/${STATE.sessionId}/export`, '_blank');
+    showToast('CSV download started', 'success');
+}
+
+// ─── UI Helpers ───────────────────────────────────────────────────────────────
+function setPhase(phase, label, rep, total) {
+    STATE.phase = phase;
+    const lbl = document.getElementById('phase-label');
+    lbl.textContent = label;
+    lbl.className = `phase-label ${phase}`;
+    const cd = document.getElementById('big-countdown');
+    cd.className = `big-countdown ${phase}`;
+    document.getElementById('rep-counter').textContent = rep ? `REP ${rep} / ${total}` : '';
+
+    // Viz background tint
+    const viz = document.getElementById('viz');
+    viz.style.background = phase === 'clench' ? '#1a0f2e' : phase === 'ready' ? '#0d1f1a' : phase === 'rest' ? '#0d1825' : '#111';
+    viz.style.transition = 'background 0.5s';
+}
+
+function setInstruction(title, body) {
+    document.getElementById('instr-title').textContent = title;
+    document.getElementById('instr-body').textContent = body;
+}
+
+function buildRepDots(count) {
+    const container = document.getElementById('rep-dots');
+    container.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+        const d = document.createElement('div');
+        d.className = 'rep-dot';
+        d.id = `dot-${i}`;
+        d.textContent = i + 1;
+        container.appendChild(d);
+    }
+}
+
+function updateRepDot(idx, state) {
+    const d = document.getElementById(`dot-${idx}`);
+    if (d) { d.className = `rep-dot ${state}`; }
+}
+function markRepDone(idx) { updateRepDot(idx, 'done'); }
+
+function markStep(n) {
+    STATE.stepsDone.add(n);
+    const el = document.getElementById(`step-${n}`);
+    if (el) {
+        el.className = 'step done';
+        el.querySelector('.step-marker').innerHTML = `<svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg>`;
+    }
+}
+
+function updateStartBtn() {
+    const ready = STATE.subjectId;
+    document.getElementById('btn-start').disabled = !ready;
+}
+
+function showToast(msg, type = 'info') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => { t.classList.remove('show'); }, 3200);
+}
+
+// ─── Generic fetch helper ─────────────────────────────────────────────────────
+async function apiFetch(url, method = 'GET', body = null) {
+    const csrftoken = document.cookie.split('; ').find(r => r.startsWith('csrftoken='))?.split('=')[1];
+    const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken || '' },
+    };
+    if (body !== null) opts.body = JSON.stringify(body);
+    return fetch(url, opts);
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+connectWS();
+buildRepDots(10);
+refreshPorts();
+
+// Auto-start serial probe on load
+setTimeout(startProbe, 1200);
+</script>
+</body>
+</html>
